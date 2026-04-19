@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>대전동산고 고2 중국어 단어 플래시카드</title>
+<meta name="description" content="대전동산고 고2 1학기 중국어 단어 플래시카드 - 플래시카드, 퀴즈, 단어목록, 암기법">
+<meta name="theme-color" content="#1a1a2e">
+<style>
+  :root {
+    --red: #e53935;
+    --gold: #FFD700;
+    --dark: #1a1a2e;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --shadow: 0 8px 32px rgba(0,0,0,0.18);
+    --radius: 20px;
+    --green: #2ecc71;
+    --blue: #3498db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: #fff;
+  }
+  header {
+    text-align: center;
+    padding: 24px 16px 8px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #FFD700, #FF6B6B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  header p { font-size: 0.85rem; color: #aaa; }
+
+  /* 탭 네비게이션 */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 16px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #e53935, #FF6B6B);
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(229,57,53,0.4);
+  }
+  .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
+
+  /* 섹션 */
+  .section { display: none; padding: 20px 16px 40px; max-width: 700px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ===== 플래시카드 섹션 ===== */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD700, #FF6B6B);
+    border-radius: 10px;
+    transition: width 0.4s;
+  }
+  .progress-text { font-size: 0.8rem; color: #FFD700; font-weight: 700; min-width: 50px; text-align: right; }
+
+  /* 카테고리 필터 */
+  .category-filter {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    justify-content: center;
+  }
+  .cat-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    background: transparent;
+    color: #ddd;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-btn.on {
+    background: var(--gold);
+    color: #1a1a2e;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* 플래시카드 */
+  .flashcard-container {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 20px;
+    height: 240px;
+    cursor: pointer;
+  }
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+    border-radius: var(--radius);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    padding: 28px;
+  }
+  .card-front {
+    background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+  }
+  .card-back {
+    background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+    transform: rotateY(180deg);
+  }
+  .card-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-hanzi {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .card-pinyin {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.85);
+    font-style: italic;
+  }
+  .card-meaning {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .card-hint { font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+  .tap-hint {
+    text-align: center;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 16px;
+  }
+
+  /* 카드 컨트롤 버튼 */
+  .card-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-know { background: var(--green); color: #fff; }
+  .btn-again { background: #e53935; color: #fff; }
+  .btn-next { background: rgba(255,255,255,0.15); color: #fff; }
+  .btn-prev { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-shuffle { background: #9c27b0; color: #fff; }
+  .ctrl-btn:hover { transform: scale(1.07); filter: brightness(1.1); }
+
+  /* 알고/모르고 통계 */
+  .know-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+  }
+  .stat-know { color: var(--green); font-weight: 700; }
+  .stat-again { color: #FF6B6B; font-weight: 700; }
+
+  /* ===== 퀴즈 섹션 ===== */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .quiz-score { font-size: 1rem; font-weight: 700; color: var(--gold); }
+  .quiz-progress-text { font-size: 0.82rem; color: #aaa; }
+
+  .quiz-question-box {
+    background: rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 30px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+  }
+  .quiz-q-type { font-size: 0.75rem; color: #aaa; letter-spacing: 1px; margin-bottom: 8px; }
+  .quiz-q-main { font-size: 2.8rem; font-weight: 900; margin-bottom: 6px; }
+  .quiz-q-pinyin { font-size: 1rem; color: rgba(255,255,255,0.65); font-style: italic; }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .opt-btn {
+    padding: 16px 10px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(255,255,255,0.16); border-color: var(--gold); transform: scale(1.02); }
+  .opt-btn.correct { background: rgba(46,204,113,0.3); border-color: var(--green); }
+  .opt-btn.wrong { background: rgba(231,76,60,0.3); border-color: #e74c3c; }
+  .opt-btn:disabled { cursor: default; }
+
+  .quiz-feedback {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-height: 36px;
+    margin-bottom: 8px;
+  }
+  .quiz-feedback.ok { color: var(--green); }
+  .quiz-feedback.fail { color: #FF6B6B; }
+
+  .next-quiz-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #e53935, #c62828);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .next-quiz-btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+  .next-quiz-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+  /* 퀴즈 타입 선택 */
+  .quiz-type-select {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .qtype-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: #ccc;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .qtype-btn.on { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+
+  /* ===== 전체 목록 섹션 ===== */
+  .word-search {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 30px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .word-search::placeholder { color: rgba(255,255,255,0.4); }
+  .word-search:focus { background: rgba(255,255,255,0.15); }
+
+  .word-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .word-table th {
+    background: rgba(255,255,255,0.08);
+    padding: 10px 8px;
+    text-align: left;
+    color: var(--gold);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: sticky;
+    top: 0;
+  }
+  .word-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    vertical-align: middle;
+  }
+  .word-table tr:hover td { background: rgba(255,255,255,0.04); }
+  .hanzi-cell { font-size: 1.3rem; font-weight: 700; color: #FF6B6B; }
+  .pinyin-cell { color: rgba(255,255,255,0.65); font-style: italic; }
+  .meaning-cell { color: #eee; }
+  .cat-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: rgba(255,215,0,0.15);
+    color: var(--gold);
+  }
+
+  /* ===== 암기법 팁 섹션 ===== */
+  .tip-card {
+    background: rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--gold);
+  }
+  .tip-card h3 { font-size: 1rem; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+  .tip-card p, .tip-card li { font-size: 0.88rem; color: #ccc; line-height: 1.7; }
+  .tip-card ul { padding-left: 18px; }
+  .tip-card .example {
+    background: rgba(255,215,0,0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #eee;
+  }
+
+  /* 결과 화면 */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .result-screen.show { display: block; }
+  .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .result-score { font-size: 2rem; font-weight: 900; color: var(--gold); margin-bottom: 8px; }
+  .result-msg { font-size: 1rem; color: #ccc; margin-bottom: 20px; }
+  .restart-btn {
+    padding: 14px 36px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #e53935, #c62828);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .restart-btn:hover { transform: scale(1.05); }
+
+  /* 반응형 */
+  @media(max-width:480px) {
+    .card-hanzi { font-size: 2.8rem; }
+    .quiz-q-main { font-size: 2.2rem; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .opt-btn { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇨🇳 대전동산고 고2 중국어 플래시카드</h1>
+  <p>1학기 단어 총 <span id="totalCount">0</span>개 · 능동적 암기 시스템</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('flash', this)">🃏 플래시카드</button>
+  <button class="tab-btn" onclick="switchTab('quiz', this)">🧠 퀴즈</button>
+  <button class="tab-btn" onclick="switchTab('list', this)">📋 단어 목록</button>
+  <button class="tab-btn" onclick="switchTab('tips', this)">💡 암기법</button>
+</div>
+
+<!-- ========== 플래시카드 섹션 ========== -->
+<div class="section active" id="sec-flash">
+  <div class="category-filter" id="catFilter"></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="flashProgress" style="width:0%"></div></div>
+    <div class="progress-text" id="flashProgressText">0 / 0</div>
+  </div>
+  <div class="know-stats">
+    <span class="stat-know">✅ 알아요: <span id="knowCount">0</span></span>
+    <span class="stat-again">❌ 다시: <span id="againCount">0</span></span>
+  </div>
+  <div class="tap-hint">카드를 탭하면 뒤집혀요!</div>
+  <div class="flashcard-container" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face card-front">
+        <div class="card-label">한자</div>
+        <div class="card-hanzi" id="f-hanzi">你</div>
+        <div class="card-pinyin" id="f-pinyin">nǐ</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">뜻 / 발음</div>
+        <div class="card-meaning" id="f-meaning">너</div>
+        <div class="card-hint" id="f-hint">nǐ</div>
+      </div>
+    </div>
+  </div>
+  <div class="card-controls">
+    <button class="ctrl-btn btn-prev" onclick="prevCard()">◀ 이전</button>
+    <button class="ctrl-btn btn-again" onclick="markAgain()">❌ 다시</button>
+    <button class="ctrl-btn btn-know" onclick="markKnow()">✅ 알아요</button>
+    <button class="ctrl-btn btn-next" onclick="nextCard()">다음 ▶</button>
+  </div>
+  <div class="card-controls">
+    <button class="ctrl-btn btn-shuffle" onclick="shuffleCards()">🔀 섞기</button>
+    <button class="ctrl-btn btn-next" onclick="resetStats()">🔄 초기화</button>
+  </div>
+</div>
+
+<!-- ========== 퀴즈 섹션 ========== -->
+<div class="section" id="sec-quiz">
+  <div class="quiz-type-select">
+    <button class="qtype-btn on" onclick="setQuizType('kor')">한자 → 뜻</button>
+    <button class="qtype-btn" onclick="setQuizType('hanzi')">뜻 → 한자</button>
+    <button class="qtype-btn" onclick="setQuizType('pinyin')">병음 → 뜻</button>
+  </div>
+  <div id="quizGame">
+    <div class="quiz-header">
+      <div class="quiz-score">점수: <span id="quizScore">0</span>점</div>
+      <div class="quiz-progress-text"><span id="quizNum">1</span> / <span id="quizTotal">0</span></div>
+    </div>
+    <div class="quiz-question-box">
+      <div class="quiz-q-type" id="q-type-label">다음 한자의 뜻은?</div>
+      <div class="quiz-q-main" id="q-main">你</div>
+      <div class="quiz-q-pinyin" id="q-pinyin">nǐ</div>
+    </div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="next-quiz-btn" id="nextQuizBtn" onclick="loadNextQuiz()" disabled>다음 문제 →</button>
+  </div>
+  <div class="result-screen" id="quizResult">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="restart-btn" onclick="startQuiz()">🔄 다시 도전</button>
+  </div>
+</div>
+
+<!-- ========== 단어 목록 섹션 ========== -->
+<div class="section" id="sec-list">
+  <input type="text" class="word-search" id="wordSearch" placeholder="🔍 한자, 병음, 뜻으로 검색..." oninput="filterList()">
+  <table class="word-table">
+    <thead>
+      <tr>
+        <th>한자</th>
+        <th>병음</th>
+        <th>뜻</th>
+        <th>분류</th>
+      </tr>
+    </thead>
+    <tbody id="wordTableBody"></tbody>
+  </table>
+</div>
+
+<!-- ========== 암기법 팁 섹션 ========== -->
+<div class="section" id="sec-tips">
+  <div class="tip-card">
+    <h3>🧠 1. 스토리 연상법 (가장 효과적!)</h3>
+    <p>한자를 이야기나 그림으로 연결해서 외워요. 단순 반복보다 3배 빨리 외워집니다!</p>
+    <div class="example">
+      예) <b>谢谢 (xièxie)</b> → "쎄쎄 춤추듯 감사인사"<br>
+      예) <b>对不起 (duìbuqǐ)</b> → "대박 기적 미안해"<br>
+      예) <b>高兴 (gāoxìng)</b> → "가오 + 싱 = 가오싱(기쁘다)"
+    </div>
+  </div>
+  <div class="tip-card">
+    <h3>🔊 2. 소리 내어 읽기 (청각 기억)</h3>
+    <p>병음을 보며 3번씩 크게 읽고, 한국어 뜻을 연결해서 말해요. 귀로 들으면서 외우면 시험장에서 자동 떠오릅니다!</p>
+    <div class="example">
+      "nǐ hǎo → 니 하오 → 너 좋다 → 안녕하세요!" 리듬감 있게!
+    </div>
+  </div>
+  <div class="tip-card">
+    <h3>✍️ 3. 쓰기 + 발음 동시 훈련</h3>
+    <p>한자를 쓰면서 병음을 소리 내어 읽어요. 손 근육 기억(muscle memory)으로 더 오래 남아요!</p>
+    <ul>
+      <li>하루 5개씩 → 5번 쓰기 + 5번 읽기</li>
+      <li>자기 전 10분 복습 (수면 전 기억 강화)</li>
+    </ul>
+  </div>
+  <div class="tip-card">
+    <h3>🎮 4. 이 앱 활용 최적 순서</h3>
+    <ul>
+      <li>① <b>📋 단어 목록</b>에서 전체 훑기</li>
+      <li>② <b>🃏 플래시카드</b>로 앞뒤 넘기며 확인</li>
+      <li>③ 모르는 건 ❌ 표시 → 다시 집중 복습</li>
+      <li>④ <b>🧠 퀴즈</b>로 실전처럼 자가테스트</li>
+      <li>⑤ 틀린 문제만 다시 플래시카드로!</li>
+    </ul>
+  </div>
+  <div class="tip-card">
+    <h3>🌙 5. 간격 반복 스케줄 (과학적 암기법)</h3>
+    <ul>
+      <li>오늘 외운 단어 → 내일, 3일 후, 7일 후 복습</li>
+      <li>이 앱의 ✅/❌ 기능을 매일 활용하세요!</li>
+      <li>✅ 표시 단어는 주 2회, ❌ 단어는 매일</li>
+    </ul>
+  </div>
+  <div class="tip-card">
+    <h3>🔗 6. 그룹핑 암기 (묶음 암기)</h3>
+    <p>비슷한 단어끼리 묶어서 외우면 훨씬 쉬워요!</p>
+    <div class="example">
+      <b>나라 묶음:</b> 韩国·中国·美国·日本·英国<br>
+      <b>인사 묶음:</b> 你好·谢谢·对不起·没关系<br>
+      <b>가족 묶음:</b> 爸爸·妈妈·哥哥·姐姐·弟弟·妹妹
+    </div>
+  </div>
+</div>
+
+<script>
+// ======= 단어 데이터 =======
+const words = [
+  // 1단원 - 인사
+  {h:"你",p:"nǐ",m:"너",cat:"인사"},
+  {h:"好",p:"hǎo",m:"좋다, 안녕하다",cat:"인사"},
+  {h:"们",p:"men",m:"~들(복수)",cat:"문법"},
+  {h:"再见",p:"zàijiàn",m:"잘 가, 또 보자",cat:"인사"},
+  {h:"明天",p:"míngtiān",m:"내일",cat:"시간"},
+  {h:"见",p:"jiàn",m:"만나다, 보다",cat:"동사"},
+  {h:"大家",p:"dàjiā",m:"여러분, 모두",cat:"대명사"},
+  {h:"老师",p:"lǎoshī",m:"선생님",cat:"사람"},
+  {h:"早上",p:"zǎoshang",m:"아침",cat:"시간"},
+  {h:"晚上",p:"wǎnshang",m:"저녁, 밤",cat:"시간"},
+  {h:"吗",p:"ma",m:"~입니까?(의문)",cat:"문법"},
+  {h:"谢谢",p:"xièxie",m:"고맙다",cat:"인사"},
+  {h:"不",p:"bù",m:"~하지 않다, 아니다",cat:"문법"},
+  {h:"客气",p:"kèqi",m:"예의를 차리다",cat:"형용사"},
+  {h:"对不起",p:"duìbuqǐ",m:"미안하다",cat:"인사"},
+  {h:"没关系",p:"méiguānxi",m:"관계없다, 괜찮다",cat:"인사"},
+  {h:"不好意思",p:"bùhǎoyìsi",m:"미안하다(쑥스럽다)",cat:"인사"},
+  {h:"没事儿",p:"méishìr",m:"괜찮다",cat:"인사"},
+  {h:"谢",p:"xiè",m:"감사하다",cat:"동사"},
+  {h:"您",p:"nín",m:"당신(你의 존칭)",cat:"대명사"},
+  {h:"同学",p:"tóngxué",m:"학우, 동창",cat:"사람"},
+  {h:"妈妈",p:"māma",m:"엄마",cat:"가족"},
+  // 2단원 - 자기소개
+  {h:"是",p:"shì",m:"~이다, 그렇다",cat:"동사"},
+  {h:"哪",p:"nǎ",m:"어느",cat:"의문사"},
+  {h:"国",p:"guó",m:"나라",cat:"명사"},
+  {h:"人",p:"rén",m:"사람",cat:"명사"},
+  {h:"韩国",p:"Hánguó",m:"한국",cat:"나라"},
+  {h:"也",p:"yě",m:"~도, 또한",cat:"문법"},
+  {h:"中国",p:"Zhōngguó",m:"중국",cat:"나라"},
+  {h:"认识",p:"rènshi",m:"알다",cat:"동사"},
+  {h:"很",p:"hěn",m:"아주, 매우",cat:"문법"},
+  {h:"高兴",p:"gāoxìng",m:"기쁘다",cat:"형용사"},
+  {h:"这",p:"zhè",m:"이, 이것",cat:"대명사"},
+  {h:"手机",p:"shǒujī",m:"휴대 전화",cat:"사물"},
+  {h:"书",p:"shū",m:"책",cat:"사물"},
+  {h:"杯子",p:"bēizi",m:"컵",cat:"사물"},
+  {h:"饿",p:"è",m:"배고프다",cat:"형용사"},
+  {h:"美国",p:"Měiguó",m:"미국",cat:"나라"},
+  {h:"意大利",p:"Yìdàlì",m:"이탈리아",cat:"나라"},
+  {h:"累",p:"lèi",m:"피곤하다",cat:"형용사"},
+  {h:"墨西哥",p:"Mòxīgē",m:"멕시코",cat:"나라"},
+  {h:"加拿大",p:"Jiānádà",m:"캐나다",cat:"나라"},
+  {h:"幸福",p:"xìngfú",m:"행복하다",cat:"형용사"},
+  {h:"学生",p:"xuésheng",m:"학생",cat:"사람"},
+  {h:"日本",p:"Rìběn",m:"일본",cat:"나라"},
+  {h:"叫",p:"jiào",m:"(~라고) 부르다",cat:"동사"},
+  {h:"英国",p:"Yīngguó",m:"영국",cat:"나라"},
+  {h:"什么",p:"shénme",m:"무엇, 무슨",cat:"의문사"},
+  {h:"西班牙",p:"Xībānyá",m:"스페인",cat:"나라"},
+  {h:"忙",p:"máng",m:"바쁘다",cat:"형용사"},
+  {h:"名字",p:"míngzi",m:"이름",cat:"명사"},
+  {h:"紧张",p:"jǐnzhāng",m:"긴장하다",cat:"형용사"},
+  {h:"呢",p:"ne",m:"~는요?(의문)",cat:"문법"},
+  {h:"厉害",p:"lìhai",m:"대단하다",cat:"형용사"},
+  // 3단원 - 가족/사물
+  {h:"谁",p:"shéi",m:"누구",cat:"의문사"},
+  {h:"姐姐",p:"jiějie",m:"누나, 언니",cat:"가족"},
+  {h:"今年",p:"jīnnián",m:"올해",cat:"시간"},
+  {h:"多",p:"duō",m:"얼마나",cat:"문법"},
+  {h:"大",p:"dà",m:"(나이가) 많다",cat:"형용사"},
+  {h:"岁",p:"suì",m:"살, 세(나이)",cat:"명사"},
+  {h:"哥哥",p:"gēge",m:"형, 오빠",cat:"가족"},
+  {h:"书包",p:"shūbāo",m:"책가방",cat:"사물"},
+  {h:"那",p:"nà",m:"저, 저것",cat:"대명사"},
+  {h:"妹妹",p:"mèimei",m:"여동생",cat:"가족"},
+  {h:"电脑",p:"diànnǎo",m:"컴퓨터",cat:"사물"},
+  {h:"弟弟",p:"dìdi",m:"남동생",cat:"가족"},
+  {h:"几",p:"jǐ",m:"몇",cat:"의문사"},
+  {h:"年纪",p:"niánjì",m:"나이, 연세",cat:"명사"},
+  {h:"爸爸",p:"bàba",m:"아빠",cat:"가족"},
+  {h:"有",p:"yǒu",m:"있다",cat:"동사"},
+  {h:"个",p:"gè",m:"명, 개(단위)",cat:"문법"},
+  {h:"上",p:"shàng",m:"~에 다니다",cat:"동사"},
+  {h:"小学",p:"xiǎoxué",m:"초등학교",cat:"장소"},
+  {h:"年级",p:"niánjí",m:"학년",cat:"명사"},
+  {h:"喜欢",p:"xǐhuān",m:"좋아하다",cat:"동사"},
+  {h:"的",p:"de",m:"~의(조사)",cat:"문법"},
+  {h:"真",p:"zhēn",m:"정말",cat:"부사"},
+  {h:"可爱",p:"kě'ài",m:"귀엽다",cat:"형용사"},
+  {h:"帽子",p:"màozi",m:"모자",cat:"사물"},
+  {h:"没有",p:"méiyǒu",m:"없다",cat:"동사"},
+  {h:"雨伞",p:"yǔsǎn",m:"우산",cat:"사물"},
+  {h:"自行车",p:"zìxíngchē",m:"자전거",cat:"사물"},
+  {h:"初中",p:"chūzhōng",m:"중학교",cat:"장소"},
+  {h:"高中",p:"gāozhōng",m:"고등학교",cat:"장소"},
+  {h:"中学",p:"zhōngxué",m:"중·고등학교",cat:"장소"},
+  {h:"大学",p:"dàxué",m:"대학교",cat:"장소"},
+  {h:"朋友",p:"péngyou",m:"친구",cat:"사람"},
+  {h:"家",p:"jiā",m:"집",cat:"장소"},
+  {h:"爷爷",p:"yéye",m:"할아버지",cat:"가족"},
+  {h:"房间",p:"fángjiān",m:"방",cat:"장소"},
+  {h:"漂亮",p:"piàoliang",m:"예쁘다",cat:"형용사"},
+  {h:"奶奶",p:"nǎinai",m:"할머니",cat:"가족"},
+  {h:"热情",p:"rèqíng",m:"친절하다",cat:"형용사"},
+  {h:"聪明",p:"cōngming",m:"똑똑하다, 영리하다",cat:"형용사"},
+];
+
+document.getElementById('totalCount').textContent = words.length;
+
+// ======= 플래시카드 로직 =======
+let filteredCards = [...words];
+let currentIdx = 0;
+let isFlipped = false;
+let knowSet = new Set();
+let againSet = new Set();
+let activeCat = '전체';
+
+const cats = ['전체', ...new Set(words.map(w=>w.cat))];
+
+function buildCatFilter() {
+  const wrap = document.getElementById('catFilter');
+  wrap.innerHTML = '';
+  cats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (c === activeCat ? ' on' : '');
+    btn.textContent = c;
+    btn.onclick = () => {
+      activeCat = c;
+      filteredCards = c === '전체' ? [...words] : words.filter(w => w.cat === c);
+      currentIdx = 0;
+      isFlipped = false;
+      updateFlashcard();
+      buildCatFilter();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function updateFlashcard() {
+  const card = filteredCards[currentIdx];
+  if (!card) return;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  isFlipped = false;
+  document.getElementById('f-hanzi').textContent = card.h;
+  document.getElementById('f-pinyin').textContent = card.p;
+  document.getElementById('f-meaning').textContent = card.m;
+  document.getElementById('f-hint').textContent = card.p;
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = filteredCards.length > 0 ? Math.round((currentIdx+1)/filteredCards.length*100) : 0;
+  document.getElementById('flashProgress').style.width = pct + '%';
+  document.getElementById('flashProgressText').textContent = (currentIdx+1) + ' / ' + filteredCards.length;
+  document.getElementById('knowCount').textContent = knowSet.size;
+  document.getElementById('againCount').textContent = againSet.size;
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+function nextCard() {
+  if (currentIdx < filteredCards.length - 1) { currentIdx++; isFlipped = false; updateFlashcard(); }
+}
+function prevCard() {
+  if (currentIdx > 0) { currentIdx--; isFlipped = false; updateFlashcard(); }
+}
+function markKnow() {
+  const card = filteredCards[currentIdx];
+  knowSet.add(card.h);
+  againSet.delete(card.h);
+  updateProgress();
+  if (currentIdx < filteredCards.length - 1) {
+    nextCard();
+  } else {
+    showCardComplete();
+  }
+}
+function markAgain() {
+  const card = filteredCards[currentIdx];
+  againSet.add(card.h);
+  knowSet.delete(card.h);
+  updateProgress();
+  if (currentIdx < filteredCards.length - 1) {
+    nextCard();
+  } else {
+    showCardComplete();
+  }
+}
+function showCardComplete() {
+  const know = knowSet.size;
+  const again = againSet.size;
+  const total = filteredCards.length;
+  document.querySelector('.tap-hint').innerHTML =
+    `🎉 전체 완료! ✅ ${know}개 알아요 / ❌ ${again}개 다시 | <button onclick="resetAndRestart()" style="background:none;border:none;color:#FFD700;cursor:pointer;font-weight:700;">🔄 처음부터</button>`;
+}
+function resetAndRestart() {
+  filteredCards = activeCat === '전체' ? [...words] : words.filter(w => w.cat === activeCat);
+  currentIdx = 0;
+  isFlipped = false;
+  knowSet.clear(); againSet.clear();
+  document.querySelector('.tap-hint').textContent = '카드를 탭하면 뒤집혀요!';
+  updateFlashcard();
+}
+function shuffleCards() {
+  for (let i = filteredCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+  }
+  currentIdx = 0;
+  isFlipped = false;
+  updateFlashcard();
+}
+function resetStats() {
+  knowSet.clear(); againSet.clear(); updateProgress();
+}
+
+// ======= 퀴즈 로직 =======
+let quizList = [];
+let quizIdx = 0;
+let quizScore = 0;
+let quizType = 'kor';
+let answered = false;
+
+function setQuizType(type) {
+  quizType = type;
+  document.querySelectorAll('.qtype-btn').forEach((b,i) => {
+    b.classList.toggle('on', ['kor','hanzi','pinyin'][i] === type);
+  });
+  startQuiz();
+}
+
+function startQuiz() {
+  quizList = [...words].sort(() => Math.random() - 0.5);
+  quizIdx = 0;
+  quizScore = 0;
+  answered = false;
+  document.getElementById('quizResult').classList.remove('show');
+  document.getElementById('quizGame').style.display = '';
+  document.getElementById('quizTotal').textContent = quizList.length;
+  loadNextQuiz(true);
+}
+
+function loadNextQuiz(init) {
+  if (!init) quizIdx++;
+  if (quizIdx >= quizList.length) { showQuizResult(); return; }
+  answered = false;
+  document.getElementById('nextQuizBtn').disabled = true;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizNum').textContent = quizIdx + 1;
+  document.getElementById('quizScore').textContent = quizScore;
+
+  const q = quizList[quizIdx];
+  if (quizType === 'kor') {
+    document.getElementById('q-type-label').textContent = '다음 한자의 뜻은?';
+    document.getElementById('q-main').textContent = q.h;
+    document.getElementById('q-pinyin').textContent = q.p;
+  } else if (quizType === 'hanzi') {
+    document.getElementById('q-type-label').textContent = '다음 뜻에 해당하는 한자는?';
+    document.getElementById('q-main').textContent = q.m;
+    document.getElementById('q-pinyin').textContent = '';
+  } else {
+    document.getElementById('q-type-label').textContent = '다음 병음의 뜻은?';
+    document.getElementById('q-main').textContent = q.p;
+    document.getElementById('q-pinyin').textContent = '';
+  }
+
+  // 보기 4개 생성
+  const wrongPool = words.filter(w => w.h !== q.h).sort(() => Math.random()-0.5).slice(0,3);
+  const opts = [q, ...wrongPool].sort(() => Math.random()-0.5);
+  const container = document.getElementById('quizOptions');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    if (quizType === 'hanzi') {
+      btn.innerHTML = `<span style="font-size:1.4rem">${opt.h}</span><br><span style="font-size:0.75rem;opacity:0.6">${opt.p}</span>`;
+    } else {
+      btn.textContent = opt.m;
+    }
+    btn.dataset.hanzi = opt.h;
+    btn.onclick = () => checkAnswer(btn, opt.h === q.h, q);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn, correct, q) {
+  if (answered) return;
+  answered = true;
+  document.getElementById('nextQuizBtn').disabled = false;
+  const fb = document.getElementById('quizFeedback');
+  if (correct) {
+    btn.classList.add('correct');
+    quizScore += 10;
+    document.getElementById('quizScore').textContent = quizScore;
+    fb.textContent = '🎉 정답! +10점';
+    fb.className = 'quiz-feedback ok';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ 틀렸어요! 정답: ${q.h}(${q.p}) = ${q.m}`;
+    fb.className = 'quiz-feedback fail';
+    // 정답 표시 — data-hanzi 속성으로 안전하게 비교
+    document.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.dataset.hanzi === q.h) b.classList.add('correct');
+    });
+  }
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+}
+
+function showQuizResult() {
+  document.getElementById('quizGame').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.classList.add('show');
+  const total = quizList.length * 10;
+  const pct = Math.round(quizScore / total * 100);
+  document.getElementById('resultScore').textContent = `${quizScore}점 / ${total}점 (${pct}%)`;
+  let emoji = '😢', msg = '더 열심히 해봐요!';
+  if (pct >= 90) { emoji = '🏆'; msg = '완벽해요! 최고입니다!'; }
+  else if (pct >= 70) { emoji = '🎉'; msg = '잘했어요! 조금만 더!'; }
+  else if (pct >= 50) { emoji = '😊'; msg = '반은 알고 있네요! 파이팅!'; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+// ======= 단어 목록 =======
+function buildWordTable(data) {
+  const tbody = document.getElementById('wordTableBody');
+  tbody.innerHTML = '';
+  data.forEach((w, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="hanzi-cell">${w.h}</td>
+      <td class="pinyin-cell">${w.p}</td>
+      <td class="meaning-cell">${w.m}</td>
+      <td><span class="cat-tag">${w.cat}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterList() {
+  const q = document.getElementById('wordSearch').value.trim().toLowerCase();
+  const filtered = q ? words.filter(w =>
+    w.h.includes(q) || w.p.toLowerCase().includes(q) || w.m.includes(q) || w.cat.includes(q)
+  ) : words;
+  buildWordTable(filtered);
+}
+
+// ======= 탭 전환 (BUG #1 수정: event.target → 명시적 btn 파라미터) =======
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ======= 초기화 =======
+buildCatFilter();
+updateFlashcard();
+startQuiz();
+buildWordTable(words);
+</script>
+
+<script src="https://static-s3.skyworkcdn.com/fe/skywork-site-assets/scripts/embed_website.min.js"></script>
+<script async src="https://static-us-img.skywork.ai/prod/website_script/websiteBadge.js?v=3"></script>
+<script async src="https://static-us-img.skywork.ai/prod/website_script/websiteTrack.js?v=3"></script>
+</body>
+</html>
